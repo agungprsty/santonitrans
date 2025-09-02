@@ -3,23 +3,27 @@ import { supabase } from '~/utils/supabase'
 export const useStorage = () => {
   const bucket = 'santonitrans'
 
-  const uploadFile = async (file: File) => {
+  // Upload file ke folder spesifik
+  const uploadFile = async (file: File, folder: 'armada' | 'setting' | 'galeri') => {
     const fileName = `${Date.now()}-${file.name}`
+    const filePath = `${folder}/${fileName}`
+
     const { error } = await supabase.storage
       .from(bucket)
-      .upload(fileName, file)
+      .upload(filePath, file)
 
     if (error) throw error
 
     const { data: { publicUrl } } = supabase.storage
       .from(bucket)
-      .getPublicUrl(fileName)
+      .getPublicUrl(filePath)
 
     return publicUrl
   }
 
+  // Delete file by public URL
   const deleteFile = async (url: string) => {
-    // extract path dari public URL
+    // contoh url: https://xxx.supabase.co/storage/v1/object/public/santonitrans/armada/123-file.jpg
     const path = url.split(`/storage/v1/object/public/${bucket}/`)[1]
     if (!path) return
 
@@ -30,17 +34,18 @@ export const useStorage = () => {
     if (error) throw error
   }
 
-  const listFiles = async (): Promise<string[]> => {
+  // List file dari folder
+  const listFiles = async (folder: 'armada' | 'setting' | 'galeri'): Promise<string[]> => {
     const { data, error } = await supabase.storage
       .from(bucket)
-      .list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+      .list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
 
     if (error) throw error
 
     return data.map(item => {
       const { data: { publicUrl } } = supabase.storage
         .from(bucket)
-        .getPublicUrl(item.name)
+        .getPublicUrl(`${folder}/${item.name}`)
       return publicUrl
     })
   }

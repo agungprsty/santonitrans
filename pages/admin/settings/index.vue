@@ -1,87 +1,61 @@
 <template>
   <div>
-    <h2 class="text-2xl font-bold mb-6">Pengaturan Website</h2>
+    <h2 class="text-2xl font-bold mb-6">Pengaturan</h2>
 
     <!-- Tabs -->
-    <div class="flex gap-2 border-b mb-6 overflow-x-auto">
+    <div class="flex gap-2 border-b mb-6">
       <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        @click="activeTab = tab.key"
-        class="px-4 py-2 -mb-px border-b-2 whitespace-nowrap"
-        :class="activeTab === tab.key ? 'border-emerald-600 text-emerald-600 font-medium' : 'border-transparent text-slate-500'"
+        v-for="t in tabs"
+        :key="t.key"
+        @click="activeTab = t.key"
+        :class="[
+          'px-4 py-2',
+          activeTab === t.key ? 'border-b-2 border-emerald-600 font-semibold' : 'text-slate-500'
+        ]"
       >
-        {{ tab.label }}
+        {{ t.label }}
       </button>
     </div>
 
-    <!-- Website Tab -->
-    <form v-if="activeTab === 'website'" @submit.prevent="save('website')" class="space-y-4 bg-white border rounded-xl p-6 shadow-sm">
-      <div class="mb-2">
-        <label class="block text-sm font-medium mb-1">Title</label>
-        <input v-model="form.website.title" type="text" class="w-full border rounded-lg px-3 py-2" />
-      </div>
-
-      <div class="mb-2">
-        <label class="block text-sm font-medium mb-1">Subtitle</label>
-        <input v-model="form.website.subtitle" type="text" class="w-full border rounded-lg px-3 py-2" />
-      </div>
-
-      <div class="mb-2">
-        <label class="block text-sm font-medium mb-1">Tagline</label>
-        <input v-model="form.website.tagline" type="text" class="w-full border rounded-lg px-3 py-2" />
-      </div>
-
-      <div class="mb-2">
-        <label class="block text-sm font-medium mb-1">Subtagline</label>
-        <input v-model="form.website.subtagline" type="text" class="w-full border rounded-lg px-3 py-2" />
-      </div>
-
-      <!-- Logo Upload -->
-      <div class="mb-2">
-        <label class="block text-sm font-medium mb-1">Logo</label>
-        <input type="file" accept="image/*" @change="onFileChange($event, 'website')" />
-        <div v-if="form.website.logo" class="mt-2">
-          <img :src="form.website.logo" class="w-20 h-20 object-contain" />
-        </div>
-      </div>
-
-      <button class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Simpan</button>
-    </form>
-
-    <!-- About Tab -->
-    <form v-if="activeTab === 'about'" @submit.prevent="save('about')" class="space-y-4 bg-white border rounded-xl p-6 shadow-sm">
+    <!-- Website -->
+    <div v-if="activeTab === 'website'" class="space-y-3">
+      <input v-model="form.website.title" placeholder="Title" class="input" />
+      <input v-model="form.website.subtitle" placeholder="Subtitle" class="input" />
+      <input v-model="form.website.tagline" placeholder="Tagline" class="input" />
+      <input v-model="form.website.subtagline" placeholder="Subtagline" class="input" />
       <div>
         <label class="block text-sm font-medium mb-1">Logo</label>
-        <input type="file" accept="image/*" @change="onFileChange($event, 'about')" />
-        <div v-if="form.about.about_logo" class="mt-2">
-          <img :src="form.about.about_logo" class="h-16 object-contain" />
-        </div>
+        <input type="file" @change="e => onFileChange(e, 'website')" />
+        <img v-if="form.website.logo" :src="form.website.logo" class="w-12 h-16 mt-2" />
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Deskripsi</label>
-        <textarea v-model="form.about.description" rows="4" class="w-full border rounded-lg px-3 py-2" />
-      </div>
-      <button class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Simpan</button>
-    </form>
+      <button @click="save('website')" class="btn">Simpan</button>
+    </div>
 
-    <!-- TOS Tab -->
-    <form v-if="activeTab === 'tos'" @submit.prevent="save('tos')" class="space-y-4 bg-white border rounded-xl p-6 shadow-sm">
+    <!-- About -->
+    <div v-if="activeTab === 'about'" class="space-y-3">
       <div>
-        <label class="block text-sm font-medium mb-1">Terms of Service</label>
-        <QuillEditor v-model:content="form.tos.description" contentType="html" toolbar="full" class="h-48 bg-white border rounded-lg" />
+        <label class="block text-sm font-medium mb-1">About Logo</label>
+        <input type="file" @change="e => onFileChange(e, 'about')" />
+        <img v-if="form.about.about_logo" :src="form.about.about_logo" class="w-12 h-16 mt-2" />
       </div>
-      <button class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Simpan</button>
-    </form>
+      <label class="block text-sm font-medium mb-1">Deskripsi</label>
+      <QuillEditor v-model:content="form.about.description" content-type="html" theme="snow" />
+      <button @click="save('about')" class="btn mt-3">Simpan</button>
+    </div>
 
-    <!-- Privacy Tab -->
-    <form v-if="activeTab === 'privacy'" @submit.prevent="save('privacy')" class="space-y-4 bg-white border rounded-xl p-6 shadow-sm">
-      <div>
-        <label class="block text-sm font-medium mb-1">Privacy Policy</label>
-        <QuillEditor v-model:content="form.privacy.description" contentType="html" toolbar="full" class="h-48 bg-white border rounded-lg" />
-      </div>
-      <button class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Simpan</button>
-    </form>
+    <!-- TOS -->
+    <div v-if="activeTab === 'tos'" class="space-y-3">
+      <label class="block text-sm font-medium mb-1">Terms of Service</label>
+      <QuillEditor v-model:content="form.tos.description" content-type="html" theme="snow" />
+      <button @click="save('tos')" class="btn mt-3">Simpan</button>
+    </div>
+
+    <!-- Privacy -->
+    <div v-if="activeTab === 'privacy'" class="space-y-3">
+      <label class="block text-sm font-medium mb-1">Privacy Policy</label>
+      <QuillEditor v-model:content="form.privacy.description" content-type="html" theme="snow" />
+      <button @click="save('privacy')" class="btn mt-3">Simpan</button>
+    </div>
   </div>
 </template>
 
@@ -91,6 +65,7 @@ import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css'
 import { useStorage } from '~/composables/useStorage'
+import { useSettingStore } from '~/stores/useSettingStore'
 
 definePageMeta({ layout: 'admin' })
 
@@ -100,8 +75,9 @@ const tabs = [
   { key: 'website', label: 'Website' },
   { key: 'about', label: 'About' },
   { key: 'tos', label: 'TOS' },
-  { key: 'privacy', label: 'Privacy' },
+  { key: 'privacy', label: 'Privacy' }
 ]
+
 const activeTab = ref('website')
 
 const form = ref({
@@ -123,10 +99,37 @@ const loadData = async () => {
 
 const onFileChange = async (e: Event, type: 'website' | 'about') => {
   const target = e.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    const url = await uploadFile(target.files[0], 'santonitrans')
+  const file = target.files?.[0]
+
+  if (!file) return
+
+  // Validasi type
+  if (!file.type.startsWith('image/')) {
+    console.error('File harus berupa gambar (jpg, png, dll)')
+    target.value = '' // reset input
+    if (type === 'website') form.value.website.logo = ''
+    if (type === 'about') form.value.about.about_logo = ''
+    return
+  }
+
+  // Validasi size (max 2MB)
+  if (file.size > 2 * 1024 * 1024) {
+    console.error('Ukuran file maksimal 2MB')
+    target.value = '' // reset input
+    if (type === 'website') form.value.website.logo = ''
+    if (type === 'about') form.value.about.about_logo = ''
+    return
+  }
+
+  try {
+    const url = await uploadFile(file, 'setting')
     if (type === 'website') form.value.website.logo = url
     if (type === 'about') form.value.about.about_logo = url
+  } catch (err) {
+    console.error('Upload gagal:', err)
+    target.value = '' // reset input
+    if (type === 'website') form.value.website.logo = ''
+    if (type === 'about') form.value.about.about_logo = ''
   }
 }
 
@@ -140,8 +143,22 @@ const save = async (key: string) => {
   } else {
     await setDoc(refDoc, form.value[key])
   }
+
+  // ✅ sinkronisasi ke Pinia localStorage
+  const settingStore = useSettingStore()
+  settingStore[key] = form.value[key]
+
   alert('Pengaturan berhasil disimpan!')
 }
 
 onMounted(() => loadData())
 </script>
+
+<style scoped>
+.input {
+  @apply w-full border rounded-lg px-3 py-2;
+}
+.btn {
+  @apply px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white;
+}
+</style>

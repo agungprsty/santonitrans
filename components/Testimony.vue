@@ -1,3 +1,24 @@
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { useTestimoniStore } from '~/stores/useTestimoniStore'
+
+const scroll = ref<HTMLElement | null>(null)
+const testimoniStore = useTestimoniStore()
+const loading = ref(true)
+
+const scrollLeft = () => {
+  scroll.value?.scrollBy({ left: -320, behavior: 'smooth' })
+}
+const scrollRight = () => {
+  scroll.value?.scrollBy({ left: 320, behavior: 'smooth' })
+}
+
+onMounted(async () => {
+  await testimoniStore.fetchAll()
+  loading.value = false
+})
+</script>
+
 <template>
   <section id="testimoni" class="py-16 md:py-24 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4">
@@ -8,6 +29,7 @@
       <div class="relative">
         <!-- Left -->
         <button
+          v-if="testimoniStore.items.length > 0"
           @click="scrollLeft"
           class="absolute left-0 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full shadow hover:bg-slate-100 transition"
         >
@@ -20,30 +42,35 @@
           class="flex gap-6 overflow-x-auto pb-4 scroll-smooth no-scrollbar"
         >
           <figure
-            v-for="(t, i) in testimoni"
-            :key="i"
+            v-for="t in testimoniStore.items"
+            :key="t.id"
             class="min-w-[280px] max-w-xs rounded-2xl bg-white shadow-md ring-1 ring-slate-200 p-6 flex-shrink-0 hover:shadow-lg transition"
           >
             <!-- Rating -->
             <div class="flex text-yellow-400 mb-3">
-              <i v-for="star in 5" :key="star" class="fas fa-star text-sm"></i>
+              <i
+                v-for="star in 5"
+                :key="star"
+                class="fas fa-star text-sm"
+                :class="{ 'opacity-30': star > t.rate }"
+              ></i>
             </div>
 
             <!-- Quote -->
             <blockquote class="text-slate-700 italic leading-relaxed">
-              “{{ t.quote }}”
+              “{{ t.description }}”
             </blockquote>
 
             <!-- Author -->
             <figcaption class="mt-6 flex items-center gap-3">
               <img
-                :src="t.avatar"
+                :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}&background=random&color=fff&size=64`"
                 alt="avatar"
                 class="w-10 h-10 rounded-full object-cover"
               />
               <div>
-                <p class="text-sm font-semibold text-slate-800">{{ t.author }}</p>
-                <p class="text-xs text-slate-500">{{ t.location }}</p>
+                <p class="text-sm font-semibold text-slate-800">{{ t.name }}</p>
+                <p class="text-xs text-slate-500">{{ t.city }}</p>
               </div>
             </figcaption>
           </figure>
@@ -51,60 +78,22 @@
 
         <!-- Right -->
         <button
+          v-if="testimoniStore.items.length > 0"
           @click="scrollRight"
           class="absolute right-0 top-1/2 -translate-y-1/2 bg-white p-3 rounded-full shadow hover:bg-slate-100 transition"
         >
           ›
         </button>
       </div>
+
+      <!-- Empty State -->
+      <p v-if="!loading && testimoniStore.items.length === 0" class="text-center text-slate-500 mt-8">
+        Belum ada testimoni.
+      </p>
+      <p v-if="loading" class="text-center text-slate-500 mt-8">Memuat testimoni...</p>
     </div>
   </section>
 </template>
-
-<script setup>
-import { ref } from "vue"
-const scroll = ref(null)
-
-const testimoni = [
-  {
-    quote: "Mobil bersih, supir ramah, perjalanan lancar. Recommended!",
-    author: "Rina",
-    location: "Malang",
-    avatar: "https://randomuser.me/api/portraits/women/44.jpg",
-  },
-  {
-    quote: "Tepat waktu jemput di bandara, harga jelas dari awal.",
-    author: "Dimas",
-    location: "Surabaya",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  },
-  {
-    quote: "Roadtrip keluarga nyaman pakai Hiace, mantap!",
-    author: "Sari",
-    location: "Sidoarjo",
-    avatar: "https://randomuser.me/api/portraits/women/65.jpg",
-  },
-  {
-    quote: "Pelayanan ramah, harga sesuai. Akan pesan lagi!",
-    author: "Andi",
-    location: "Blitar",
-    avatar: "https://randomuser.me/api/portraits/men/28.jpg",
-  },
-  {
-    quote: "Sopir sangat profesional, perjalanan jadi tenang.",
-    author: "Maya",
-    location: "Kediri",
-    avatar: "https://randomuser.me/api/portraits/women/30.jpg",
-  },
-]
-
-const scrollLeft = () => {
-  scroll.value.scrollBy({ left: -320, behavior: "smooth" })
-}
-const scrollRight = () => {
-  scroll.value.scrollBy({ left: 320, behavior: "smooth" })
-}
-</script>
 
 <style scoped>
 .no-scrollbar::-webkit-scrollbar {

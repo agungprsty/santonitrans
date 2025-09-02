@@ -1,3 +1,91 @@
+<script setup lang="ts">
+definePageMeta({ layout: 'admin' })
+
+import { ref, onMounted } from 'vue'
+import { useArmadaStore } from '~/stores/useArmadaStore'
+import { useStorage } from '~/composables/useStorage' // composable Supabase Storage
+
+const s = useArmadaStore()
+const { uploadFile } = useStorage()  // ambil helper upload
+
+const isModalOpen = ref(false)
+
+const form = ref({
+  title: '',
+  price: '',
+  kapasitas: '',
+  transmisi: '',
+  tahun: '',
+  image: '', // akan berisi public URL setelah upload
+  isBestSeller: false
+})
+
+onMounted(() => s.fetchAll())
+
+// Upload handler
+const handleFileUpload = async (e: Event) => {
+  const target = e.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
+  // Reset dulu
+  form.value.image = ''
+
+  // Validasi type
+  if (!file.type.startsWith('image/')) {
+    alert('File harus berupa gambar (jpg, png, dll)')
+    target.value = '' // reset input
+    form.value.image = ''
+    return
+  }
+
+  // Validasi size (max 2MB)
+  if (file.size > 2 * 1024 * 1024) {
+    alert('Ukuran file maksimal 2MB')
+    target.value = '' // reset input
+    form.value.image = ''
+    return
+  }
+
+  try {
+    const url = await uploadFile(file, 'armada')
+    form.value.image = url
+  } catch (err) {
+    console.error('Upload gagal:', err)
+    alert('Gagal upload gambar')
+    target.value = '' // reset input
+    form.value.image = ''
+  }
+}
+
+const submit = async () => {
+  await s.create({
+    title: form.value.title,
+    price: form.value.price,
+    specs: {
+      kapasitas: form.value.kapasitas,
+      transmisi: form.value.transmisi,
+      tahun: form.value.tahun,
+    },
+    image: form.value.image, // sudah URL hasil upload
+    isBestSeller: form.value.isBestSeller
+  })
+
+  // reset form
+  form.value = {
+    title: '',
+    price: '',
+    kapasitas: '',
+    transmisi: '',
+    tahun: '',
+    image: '',
+    isBestSeller: false
+  }
+
+  isModalOpen.value = false
+}
+</script>
+
 <template>
   <div>
     <!-- Header -->
@@ -17,9 +105,9 @@
         <thead class="bg-slate-100 text-slate-700">
           <tr>
             <th class="px-4 py-2">Nama Armada</th>
-            <th class="px-4 py-2">Image</th>
             <th class="px-4 py-2">Harga</th>
             <th class="px-4 py-2">Spesifikasi</th>
+            <th class="px-4 py-2">Image</th>
             <th class="px-4 py-2">Best Seller</th>
             <th class="px-4 py-2 text-right">Action</th>
           </tr>
@@ -27,14 +115,14 @@
         <tbody>
           <tr v-for="item in s.items" :key="item.id" class="border-t">
             <td class="px-4 py-2 font-semibold">{{ item.title }}</td>
-            <td class="px-4 py-2">
-              <img :src="item.image" class="w-20 h-14 object-cover rounded" />
-            </td>
             <td class="px-4 py-2">{{ item.price }}</td>
             <td class="px-4 py-2 text-xs text-slate-500">
               {{ item.specs?.kapasitas }} Penumpang •
               {{ item.specs?.transmisi }} •
               {{ item.specs?.tahun }}
+            </td>
+            <td class="px-4 py-2">
+              <img :src="item.image" class="w-12 h-14 object-cover rounded" />
             </td>
             <td class="px-4 py-2">
               <span
@@ -112,11 +200,17 @@
               class="border rounded-lg px-3 py-2"
             />
           </div>
-          <input
-            v-model="form.image"
-            placeholder="URL Gambar"
-            class="w-full border rounded-lg px-3 py-2"
-          />
+          <div>
+            <input
+              type="file"
+              accept="image/*"
+              @change="handleFileUpload"
+              class="w-full border rounded-lg px-3 py-2"
+            />
+            <div v-if="form.image" class="mt-2">
+              <img :src="form.image" class="w-12 h-20 object-cover rounded" />
+            </div>
+          </div>
           <label class="flex items-center gap-2 text-sm">
             <ToggleSwitch v-model="form.isBestSeller" aria-label="Best Seller" />
             <span class="text-sm text-slate-700">Tandai sebagai Best Seller</span>
@@ -133,51 +227,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-definePageMeta({ layout: 'admin' })
-
-import { ref, onMounted } from 'vue'
-import { useArmadaStore } from '~/stores/useArmadaStore'
-
-const s = useArmadaStore()
-const isModalOpen = ref(false)
-
-const form = ref({
-  title: '',
-  price: '',
-  kapasitas: '',
-  transmisi: '',
-  tahun: '',
-  image: '',
-  isBestSeller: false
-})
-
-onMounted(() => s.fetchAll())
-
-const submit = async () => {
-  await s.create({
-    title: form.value.title,
-    price: form.value.price,
-    specs: {
-      kapasitas: form.value.kapasitas,
-      transmisi: form.value.transmisi,
-      tahun: form.value.tahun,
-    },
-    image: form.value.image,
-    isBestSeller: form.value.isBestSeller
-  })
-
-  form.value = {
-    title: '',
-    price: '',
-    kapasitas: '',
-    transmisi: '',
-    tahun: '',
-    image: '',
-    isBestSeller: false
-  }
-
-  isModalOpen.value = false
-}
-</script>

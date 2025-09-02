@@ -130,7 +130,7 @@ const selectedImage = ref<string | null>(null)
 const confirmImage = ref<string | null>(null)
 
 onMounted(async () => {
-  images.value = await listFiles()
+  images.value = await listFiles('galeri')
 })
 
 const onFileChange = (e: Event) => {
@@ -158,7 +158,7 @@ const handleUpload = async () => {
     return
   }
   try {
-    const url = await uploadFile(file.value)
+    const url = await uploadFile(file.value, 'galeri')
     images.value.unshift(url)
     file.value = null
     if (fileInput.value) fileInput.value.value = ''

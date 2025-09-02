@@ -1,5 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useSettingStore } from '~/stores/useSettingStore'
+
+const settingStore = useSettingStore()
+
+onMounted(() => {
+  if (!settingStore.website.title) {
+    settingStore.fetchAll()
+  }
+})
 
 const isOpen = ref(false)
 const toggleMenu = () => {
@@ -13,17 +22,34 @@ const toggleMenu = () => {
     <div class="max-w-7xl mx-auto container-px">
       <div class="flex items-center justify-between py-3">
         <a href="#" class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-emerald-500 text-white font-bold">T</span>
-          <span class="font-semibold text-lg">Santoni Trans</span>
+          <div>
+            <img
+              v-if="settingStore.website.logo"
+              :src="settingStore.website.logo"
+              alt="Logo"
+              class="w-10 h-10 rounded-2xl object-cover"
+            />
+            <span
+              v-else
+              class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-emerald-500 text-white font-bold"
+            >
+              {{ settingStore.website.title ? settingStore.website.title.charAt(0) : 'T' }}
+            </span>
+          </div>
+
+          <!-- Title -->
+          <span class="font-semibold text-lg">
+            {{ settingStore.website.title || 'Santoni Trans' }}
+          </span>
         </a>
         <nav class="hidden md:flex items-center gap-6 font-medium">
-          <a href="#tentang" class="hover:text-emerald-600">Tentang Kami</a>
-          <a href="#mengapa" class="hover:text-emerald-600">Mengapa Kami?</a>
-          <a href="#tos" class="hover:text-emerald-600">Syarat Ketentuan</a>
-          <a href="#armada" class="hover:text-emerald-600">Unit</a>
-          <a href="#galeri" class="hover:text-emerald-600">Galeri</a>
-          <a href="#testimoni" class="hover:text-emerald-600">Testimoni</a>
-          <a href="#kontak" class="hover:text-emerald-600">Kontak</a>
+          <NuxtLink to="/#tentang" class="hover:text-emerald-600">Tentang Kami</NuxtLink>
+          <NuxtLink to="/#mengapa" class="hover:text-emerald-600">Mengapa Kami?</NuxtLink>
+          <NuxtLink to="/tos" class="hover:text-emerald-600">Syarat Ketentuan</NuxtLink>
+          <NuxtLink to="/#armada" class="hover:text-emerald-600">Unit</NuxtLink>
+          <NuxtLink to="/#galeri" class="hover:text-emerald-600">Galeri</NuxtLink>
+          <NuxtLink to="/#testimoni" class="hover:text-emerald-600">Testimoni</NuxtLink>
+          <NuxtLink to="/#kontak" class="hover:text-emerald-600">Kontak</NuxtLink>
         </nav>
         <button
           @click="toggleMenu"
@@ -38,13 +64,13 @@ const toggleMenu = () => {
       <!-- Mobile Menu -->
       <div v-show="isOpen" class="md:hidden pb-3 animate-fade">
         <nav class="flex flex-col gap-2 font-medium">
-          <a href="#tentang" class="py-2 border-b">Tentang Kami</a>
-          <a href="#mengapa" class="py-2 border-b">Mengapa Kami?</a>
-          <a href="#tos" class="py-2 border-b">Syarat Ketentuan</a>
-          <a href="#armada" class="py-2 border-b">Unit</a>
-          <a href="#galeri" class="py-2 border-b">Galeri</a>
-          <a href="#testimoni" class="py-2 border-b">Testimoni</a>
-          <a href="#kontak" class="py-2">Kontak</a>
+          <NuxtLink to="/#tentang" class="py-2 border-b">Tentang Kami</NuxtLink>
+          <NuxtLink to="/#mengapa" class="py-2 border-b">Mengapa Kami?</NuxtLink>
+          <NuxtLink to="/tos" class="py-2 border-b">Syarat Ketentuan</NuxtLink>
+          <NuxtLink to="/#armada" class="py-2 border-b">Unit</NuxtLink>
+          <NuxtLink to="/#galeri" class="py-2 border-b">Galeri</NuxtLink>
+          <NuxtLink to="/#testimoni" class="py-2 border-b">Testimoni</NuxtLink>
+          <NuxtLink to="/#kontak" class="py-2 border-b">Kontak</NuxtLink>
         </nav>
       </div>
     </div>

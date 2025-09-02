@@ -1,3 +1,38 @@
+
+<script setup>
+import { ref, watch, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { getAuth, signOut } from 'firebase/auth'
+import AdmFooter from '~/components/AdmFooter.vue'
+import { useSettingStore } from '~/stores/useSettingStore'
+
+const auth = getAuth()
+const isOpen = ref(false)
+const route = useRoute()
+const settingStore = useSettingStore()
+
+onMounted(() => {
+  if (!settingStore.website.title) {
+    settingStore.fetchAll()
+  }
+})
+
+const closeMenu = () => { isOpen.value = false }
+
+watch(
+  () => route.fullPath,
+  () => {
+    isOpen.value = false
+  }
+)
+
+const logout = async () => {
+  await signOut(auth)
+  closeMenu()
+  await navigateTo('/admin/login')
+}
+</script>
+
 <template>
   <div class="flex flex-col min-h-screen bg-slate-50">
     <!-- Header -->
@@ -5,8 +40,25 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <!-- Logo -->
         <NuxtLink to="/" class="flex items-center gap-2" @click="closeMenu">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-emerald-500 text-white font-bold">T</span>
-          <span class="font-semibold text-lg">Santoni Trans</span>
+          <div>
+            <img
+              v-if="settingStore.website.logo"
+              :src="settingStore.website.logo"
+              alt="Logo"
+              class="w-10 h-10 rounded-2xl object-cover"
+            />
+            <span
+              v-else
+              class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-emerald-500 text-white font-bold"
+            >
+              {{ settingStore.website.title ? settingStore.website.title.charAt(0) : 'T' }}
+            </span>
+          </div>
+
+          <!-- Title -->
+          <span class="font-semibold text-lg">
+            {{ settingStore.website.title || 'Santoni Trans' }}
+          </span>
         </NuxtLink>
 
         <!-- Desktop Menu -->
@@ -56,29 +108,3 @@
     <AdmFooter />
   </div>
 </template>
-
-<script setup>
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { getAuth, signOut } from 'firebase/auth'
-import AdmFooter from '~/components/AdmFooter.vue'
-
-const auth = getAuth()
-const isOpen = ref(false)
-const route = useRoute()
-
-const closeMenu = () => { isOpen.value = false }
-
-watch(
-  () => route.fullPath,
-  () => { // auto-close saat navigasi terjadi
-    isOpen.value = false
-  }
-)
-
-const logout = async () => {
-  await signOut(auth)
-  closeMenu()
-  await navigateTo('/admin/login')
-}
-</script>

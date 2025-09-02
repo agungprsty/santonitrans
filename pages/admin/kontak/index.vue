@@ -109,6 +109,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { useSettingStore } from '~/stores/useSettingStore'
 
 definePageMeta({ layout: 'admin' })
 
@@ -169,6 +170,11 @@ const handleSubmit = async () => {
   } else {
     await setDoc(refDoc, form.value)
   }
+
+  // ✅ sinkronisasi ke Pinia localStorage
+  const settingStore = useSettingStore()
+  settingStore['contactInfo'] = form.value['contactInfo']
+
   loading.value = false
   alert('Kontak berhasil disimpan!')
 }
